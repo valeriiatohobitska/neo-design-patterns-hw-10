@@ -42,7 +42,7 @@ export class TaskManager {
   }
 
   getTasks(): Task[] {
-    return this.taskList.getAllTasks();
+    return this.taskList.getTasks();
   }
 
   private generateId(): string {

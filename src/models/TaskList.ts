@@ -1,39 +1,41 @@
 import { Task } from "./Task";
 
 export class TaskList {
-  private tasks: Map<string, Task> = new Map();
+  private tasks: Task[] = [];
 
   addTask(task: Task): void {
-    this.tasks.set(task.id, task);
+    this.tasks.push(task);
   }
 
-  removeTask(id: string): Task | undefined {
-    const task = this.tasks.get(id);
-    if (task) {
-      this.tasks.delete(id);
-    }
-    return task;
+  removeTask(taskId: string): Task | undefined {
+    const index = this.tasks.findIndex(t => t.id === taskId);
+    if (index === -1) return undefined;
+    const [removed] = this.tasks.splice(index, 1);
+    return removed;
   }
 
-  updateTask(id: string, updates: Partial<Task>): Task | undefined {
-    const task = this.tasks.get(id);
-    if (task) {
-      const updated = { ...task, ...updates };
-      this.tasks.set(id, updated);
-      return updated;
-    }
-    return undefined;
+  update(taskId: string, updates: Partial<Task>): void {
+    const task = this.tasks.find(t => t.id === taskId);
+    if (!task) throw new Error("Task not found");
+
+    if (updates.title !== undefined) task.title = updates.title;
+    if (updates.completed !== undefined) task.completed = updates.completed;
+    if (updates.priority !== undefined) task.priority = updates.priority;
   }
 
-  completeTask(id: string, completed: boolean = true): Task | undefined {
-    const task = this.tasks.get(id);
-    if (task) {
-      task.completed = completed;
-    }
-    return task;
+  completeTask(taskId: string, completed: boolean): Task | undefined {
+    const task = this.tasks.find(t => t.id === taskId);
+    if (!task) return undefined;
+    const previous = { ...task };
+    task.completed = completed;
+    return previous;
   }
 
-  getAllTasks(): Task[] {
-    return Array.from(this.tasks.values());
+  getById(taskId: string): Task | undefined {
+    return this.tasks.find(t => t.id === taskId);
+  }
+
+  getTasks(): Task[] {
+    return this.tasks;
   }
 }
